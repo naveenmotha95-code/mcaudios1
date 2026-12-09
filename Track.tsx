@@ -1,0 +1,30 @@
+
+import React, { useState, useEffect } from 'react'; import { supabase } from '../lib/supabase'; import { waLink } from '../lib/config'; import type { ServiceRequest } from '../types/index';
+const STATUS_ORDER=['Request Received','Under Inspection','Estimate Shared','Customer Approved','Repair in Progress','Ready for Collection','Completed','Cancelled'];
+export default function Track(){
+ const [id,setId]=useState(''); const [mobile,setMobile]=useState(''); const [submitted,setSubmitted]=useState(false); const [data,setData]=useState<ServiceRequest|null>(null); const [err,setErr]=useState(''); const [loading,setLoading]=useState(false);
+ const qs=typeof window!=='undefined'?new URLSearchParams(window.location.search).get('id')||'':'';
+ useEffect(()=>{ if(qs) setId(qs); },[qs]);
+ const fetchTrack=async()=>{ if(!supabase){ try{ const all:ServiceRequest[]=JSON.parse(localStorage.getItem('mc_requests')||'[]'); const r=all.find(x=>x.request_id===id&&x.mobile===mobile); setData(r||null); if(!r) setErr('No request found with this ID and mobile number.'); }catch{} setLoading(false); return; } setLoading(true); const {data:r,error}=await supabase.from('service_requests').select('*').eq('request_id',id).eq('mobile',mobile).single(); if(error||!r){setErr('No request found with this ID and mobile number.');setData(null);} else setData(r); setLoading(false); };
+ return <section className="min-h-screen bg-[#0c0c0c] pt-24 pb-16"><div className="max-w-2xl mx-auto px-5 lg:px-8">
+  {!submitted? <div className="border border-white/10 bg-[#121212] p-6 sm:p-10">
+   <div className="flex items-end gap-1 h-7 mb-4">{[10,20,14,24,12].map((h,i)=><span key={i} style={{height:h}} className="w-[3px] bg-gradient-to-t from-[#D4AF37] to-[#F5D58A] rounded-full"/>)}</div>
+   <h1 className="font-display text-3xl sm:text-4xl font-bold">Track <span className="text-[#F5D58A]">Your Service</span></h1>
+   <p className="text-zinc-400 mt-2">Enter your service request ID and mobile number to check your repair status.</p>
+   <form onSubmit={e=>{e.preventDefault(); setSubmitted(true); setTimeout(fetchTrack,300);}} className="mt-8 space-y-4">
+    <label className="block text-sm font-medium text-[#F5D58A]">Service Request ID</label><input required placeholder="e.g. MC-2026-XXXX-XXXX" className="w-full px-4 py-4 bg-white/5 border border-white/10 focus:border-[#D4AF37]/60 outline-none" value={id} onChange={e=>setId(e.target.value)}/>
+    <label className="block text-sm font-medium text-[#F5D58A] mt-4">Mobile Number</label><input required placeholder="10-digit mobile number" inputMode="tel" maxLength={10} className="w-full px-4 py-4 bg-white/5 border border-white/10 focus:border-[#D4AF37]/60 outline-none" value={mobile} onChange={e=>setMobile(e.target.value)}/>
+    {err&&<p className="text-red-400 text-sm mt-2 border border-red-400/30 bg-red-400/10 px-3 py-2">{err}</p>}
+    <button className="w-full px-9 py-4 font-display font-semibold text-black bg-gradient-to-r from-[#F5D58A] to-[#D4AF37]">Check Status</button>
+   </form>
+   <p className="mt-5 text-center text-zinc-600 text-xs">Don’t have your ID? Check your WhatsApp message from MC Audios.</p>
+  </div> : <div className="animate-fade-in"><button onClick={()=>{setSubmitted(false);setErr('');setData(null);}} className="text-[#F5D58A] text-sm inline-flex items-center gap-1 mb-8 hover:text-[#D4AF37]"><span>&larr;</span> Check another request</button>
+   {loading? <div className="text-center py-10"><div className="w-10 h-10 border-4 border-[#D4AF37]/30 border-t-[#D4AF37] rounded-full animate-spin mx-auto mb-4"></div><p className="text-zinc-500">Fetching your request…</p></div>
+   : data? <div className="space-y-8">
+    <div className="border border-white/10 bg-[#121212] p-6"><h2 className="font-display text-2xl font-bold mb-2">{data.request_id}</h2><p className="text-zinc-400 text-sm">{data.service_type} <span className="text-[#D4AF37] font-medium">• {data.mobile}</span></p></div>
+    <div className="space-y-4"><p className="font-medium text-zinc-300">Current Status</p><div className="relative flex items-center space-x-3"><span className="w-[3px] h-10 bg-[#D4AF37] rounded-full z-0"/><div className="z-10 flex items-center gap-2 bg-[#121212] px-5 py-3 border border-[#D4AF37]/30 rounded-full inline-block">{data.status}</div></div></div>
+    <div className="grid sm:grid-cols-2 gap-4 bg-[#121212] border border-white/10 p-5 rounded"><div className="space-y-2"><p className="text-xs uppercase tracking-widest text-[#F5D58A]">Equipment</p><p>{[data.equipment_brand,data.equipment_model].filter(Boolean).join(' ')||'Not provided'}</p></div><div className="space-y-2"><p className="text-xs uppercase tracking-widest text-[#F5D58A]">Estimated Cost</p><p className="text-zinc-300">{data.estimated_cost?`₹ ${data.estimated_cost}`:'—'}</p></div><div className="space-y-2"><p className="text-xs uppercase tracking-widest text-[#F5D58A]">Expected Completion</p><p className="text-zinc-300">{data.expected_date||'—'}</p></div><div className="space-y-2"><p className="text-xs uppercase tracking-widest text-[#F5D58A]">Preferred Date</p><p className="text-zinc-300">{data.preferred_date||'—'}</p></div></div>
+    {data.customer_note&&<div className="border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-5"><p className="text-xs uppercase tracking-widest text-[#F5D58A]/90 mb-1">Latest update</p><p className="text-zinc-300 text-sm">{data.customer_note}</p></div>}
+    <div className="flex items-start gap-4 pt-2"><a href={waLink(`Hello MC Audios, I’d like an update on my service request ${data.request_id}.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-7 py-3.5 font-display font-semibold text-sm text-black bg-gradient-to-r from-[#F5D58A] to-[#D4AF37] flex-shrink-0">Contact Business</a><p className="text-zinc-600 text-sm flex-1 mt-0.5">WhatsApp us directly about this request.</p></div>
+   </div> : <div className="border border-dashed border-white/15 bg-[#121212] p-14 text-center text-zinc-500">No matching service request found. Please check your request ID and mobile number.</div>}</div>}
+ </div></section>

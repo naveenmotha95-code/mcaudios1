@@ -1,0 +1,3 @@
+export type ServiceStatus = 'Request Received'|'Under Inspection'|'Estimate Shared'|'Customer Approved'|'Repair in Progress'|'Ready for Collection'|'Completed'|'Cancelled'
+export interface ServiceRequest { id:string; request_id:string; customer_name:string; mobile:string; whatsapp:string; service_type:string; equipment_brand?:string; equipment_model?:string; vehicle?:string; description?:string; preferred_date?:string; photo_url?:string; status:ServiceStatus; estimated_cost?:number; expected_date?:string; admin_notes?:string; customer_note?:string; created_at:string }
+export interface PortfolioItem { id:string; title:string; description:string; category:string; image_url:string; before_url?:string; after_url?:string; is_placeholder?:boolean }

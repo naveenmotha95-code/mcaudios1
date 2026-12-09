@@ -1,0 +1,14 @@
+
+import React from 'react'; import { motion } from 'framer-motion'; import { ShieldCheck, Cog, HeartHandshake } from 'lucide-react';
+const vals=[{icon:ShieldCheck,t:'Expert Service',d:'Skilled diagnosis and careful handling of every unit entrusted to us.'},{icon:Cog,t:'Quality Work',d:'Clean wiring, precise installation and repairs done the right way.'},{icon:HeartHandshake,t:'Customer Satisfaction',d:'Your sound, your vehicle, your home — treated with complete care.'}];
+export default function BrandIntro(){ return <section id="about" className="py-24 lg:py-32 bg-[#080808] relative overflow-hidden"><div className="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-16 items-center">
+ <motion.div initial={{opacity:0,x:-50}} whileInView={{opacity:1,x:0}} viewport={{once:true,margin:'-100px'}} transition={{duration:.9}} className="relative">
+  <div className="absolute -inset-6 bg-[#D4AF37]/10 blur-3xl rounded-full"/><img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=1400&q=80&auto=format&fit=crop" alt="Premium speaker" className="relative rounded-none w-full h-[520px] object-cover border border-white/10"/>
+  <div className="absolute bottom-6 left-6 right-6 glass p-5 flex items-end gap-1 h-20">{Array.from({length:24}).map((_,i)=><span key={i} className="flex-1 bg-gradient-to-t from-[#D4AF37] to-[#F5D58A] rounded-full animate-pulse" style={{height:`${25+((i*29)%70)}%`,animationDelay:`${i*0.08}s`}}/>)}</div>
+ </motion.div>
+ <motion.div initial={{opacity:0,x:50}} whileInView={{opacity:1,x:0}} viewport={{once:true,margin:'-100px'}} transition={{duration:.9}}>
+  <p className="text-[#D4AF37] tracking-[0.3em] text-xs font-semibold mb-4">ABOUT MC AUDIOS</p><h2 className="font-display text-4xl sm:text-5xl font-bold leading-tight">Where Sound <span className="text-[#F5D58A]">Meets Expertise.</span></h2>
+  <div className="w-20 h-[2px] bg-gradient-to-r from-[#D4AF37] to-[#F5D58A] my-7"/>
+  <p className="text-zinc-400 text-lg leading-relaxed">At MC Audios, we help you experience the true potential of your audio equipment. From upgrading your vehicle’s sound system to restoring your favourite home theatre and amplifier, we focus on quality workmanship and customer satisfaction.</p>
+  <div className="mt-10 space-y-6">{vals.map((v,i)=><motion.div key={v.t} initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.15}} className="flex gap-5 group"><div className="w-14 h-14 shrink-0 border border-[#D4AF37]/40 flex items-center justify-center group-hover:bg-[#D4AF37]/10 group-hover:rotate-6 transition-all duration-500"><v.icon className="w-7 h-7 text-[#F5D58A]"/></div><div><h3 className="font-display font-semibold text-lg">{v.t}</h3><p className="text-zinc-500 mt-1">{v.d}</p></div></motion.div>)}</div>
+ </motion.div></div></section>}
